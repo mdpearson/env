@@ -1,0 +1,22 @@
+#!/not/executable
+#
+# Copyright (c) 2026 Matthew Pearson <matthewpearson@gmail.com>.
+#
+# These scripts are free. There is no warranty; your mileage may vary.
+# Visit http://creativecommons.org/licenses/by-nc-sa/4.0/ for more details.
+#
+# set how ssh connects to GitHub
+#
+
+#
+# Allow only post-quantum key exchanges. With no KexAlgorithms here, ssh on
+# macOS prefers ecdh-sha2-nistp256, which /etc/ssh/crypto.conf puts first.
+#
+Host github.com
+  KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512
+
+# without 1Password's socket, use the agent from SSH_AUTH_SOCK
+Match host github.com exec "test -S '%d/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock'"
+  IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+
+#EOF __TAGGED__

@@ -41,6 +41,11 @@ DOTFILES = \
   venv/postactivate \
   venv/predeactivate
 
+# an ssh that rejects base.ssh_config would refuse every host
+ifeq ($(shell ssh -T -F base.ssh_config -G github.com >/dev/null && echo yes),yes)
+DOTFILES += .ssh/config
+endif
+
 OVERRIDDEN_DOTFILES = .bash_login .bash_logout .bashrc .login
 
 SCRIPTS = aws_mfa.bash ccv cleanup ctags.py iline lwho stub tap xping uniq_history Darwin/bat Darwin/macname
@@ -140,6 +145,12 @@ $(G_WORKON_HOME)/%: filter.sh $(CONF)
 	-$(SHELL) -c $(PREPARE)
 	$(SHELL) $< $(CONF) base.$(@F) > $@
 	chmod 444 $@
+
+# the common case would look for base.ssh/config
+$(HOME)/.ssh/config: filter.sh $(CONF) base.ssh_config
+	-$(SHELL) -c $(PREPARE)
+	$(SHELL) $< $(CONF) base.ssh_config > $@
+	chmod 644 $@
 
 # general dotfiles: prefixed with ".my"
 $(HOME)/.my.%: filter.sh $(CONF) base.%

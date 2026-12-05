@@ -41,7 +41,7 @@ DOTFILES = \
   venv/postactivate \
   venv/predeactivate
 
-# an ssh that rejects base.ssh_config would refuse every host
+# install .ssh/config only if this machine's ssh can parse it
 ifeq ($(shell ssh -T -F base.ssh_config -G github.com >/dev/null && echo yes),yes)
 DOTFILES += .ssh/config
 endif

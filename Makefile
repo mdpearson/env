@@ -42,7 +42,7 @@ DOTFILES = \
   venv/predeactivate
 
 # install .ssh/config only if this machine's ssh can parse it
-ifeq ($(shell ssh -T -F base.ssh_config -G github.com >/dev/null && echo yes),yes)
+ifeq ($(shell ssh -T -F base.config -G github.com >/dev/null && echo yes),yes)
 DOTFILES += .ssh/config
 endif
 
@@ -146,10 +146,11 @@ $(G_WORKON_HOME)/%: filter.sh $(CONF)
 	$(SHELL) $< $(CONF) base.$(@F) > $@
 	chmod 444 $@
 
-# the common case would look for base.ssh/config
-$(HOME)/.ssh/config: filter.sh $(CONF) base.ssh_config
+# rule for files in .ssh subdirectory
+$(HOME)/.ssh/config: base.config
+$(HOME)/.ssh/%: filter.sh $(CONF)
 	-$(SHELL) -c $(PREPARE)
-	$(SHELL) $< $(CONF) base.ssh_config > $@
+	$(SHELL) $< $(CONF) base.$(@F) > $@
 	chmod 644 $@
 
 # general dotfiles: prefixed with ".my"

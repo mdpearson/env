@@ -130,13 +130,17 @@ $(HOME)/.MacOSX/environment.plist: \
 	$(SHELL) $< $(CONF) schemes/$(G_SCHEME).cs $(TSRC) > $@
 	chmod $(TMODE) $@
 
-# rule for files in .dt subdirectory
+# rule for files in .dt and .ssh subdirectories
 $(HOME)/.dt/sessionetc: base.sessionetc
 $(HOME)/.dt/sessions/dtperf: base.dtperf
-$(HOME)/.dt/%: filter.sh $(CONF)
+$(HOME)/.dt/%: TMODE=544
+$(HOME)/.ssh/config: base.config
+$(HOME)/.ssh/%: TMODE=644
+$(HOME)/.dt/sessionetc $(HOME)/.dt/sessions/dtperf $(HOME)/.ssh/config: \
+%: filter.sh $(CONF)
 	-$(SHELL) -c $(PREPARE)
 	$(SHELL) $< $(CONF) base.$(@F) > $@
-	chmod 544 $@
+	chmod $(TMODE) $@
 
 # rule for files in virtualenv subdirectory
 $(G_WORKON_HOME)/postactivate: base.postactivate
@@ -145,13 +149,6 @@ $(G_WORKON_HOME)/%: filter.sh $(CONF)
 	-$(SHELL) -c $(PREPARE)
 	$(SHELL) $< $(CONF) base.$(@F) > $@
 	chmod 444 $@
-
-# rule for files in .ssh subdirectory
-$(HOME)/.ssh/config: base.config
-$(HOME)/.ssh/%: filter.sh $(CONF)
-	-$(SHELL) -c $(PREPARE)
-	$(SHELL) $< $(CONF) base.$(@F) > $@
-	chmod 644 $@
 
 # general dotfiles: prefixed with ".my"
 $(HOME)/.my.%: filter.sh $(CONF) base.%

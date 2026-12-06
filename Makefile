@@ -42,7 +42,7 @@ DOTFILES = \
   venv/predeactivate
 
 # install .ssh/config only if this machine's ssh can parse it
-ifeq ($(shell ssh -T -F base.config -G github.com >/dev/null && echo yes),yes)
+ifeq ($(shell ssh -T -F ssh/base.config -G github.com >/dev/null && echo yes),yes)
 DOTFILES += .ssh/config
 endif
 
@@ -130,18 +130,6 @@ $(HOME)/.MacOSX/environment.plist: \
 	$(SHELL) $< $(CONF) schemes/$(G_SCHEME).cs $(TSRC) > $@
 	chmod $(TMODE) $@
 
-# rule for files in .dt and .ssh subdirectories
-$(HOME)/.dt/sessionetc: base.sessionetc
-$(HOME)/.dt/sessions/dtperf: base.dtperf
-$(HOME)/.dt/%: TMODE=544
-$(HOME)/.ssh/config: base.config
-$(HOME)/.ssh/%: TMODE=644
-$(HOME)/.dt/sessionetc $(HOME)/.dt/sessions/dtperf $(HOME)/.ssh/config: \
-%: filter.sh $(CONF)
-	-$(SHELL) -c $(PREPARE)
-	$(SHELL) $< $(CONF) base.$(@F) > $@
-	chmod $(TMODE) $@
-
 # rule for files in virtualenv subdirectory
 $(G_WORKON_HOME)/postactivate: base.postactivate
 $(G_WORKON_HOME)/predeactivate: base.predeactivate
@@ -157,10 +145,13 @@ $(HOME)/.my.%: filter.sh $(CONF) base.%
 	chmod 444 $@
 
 # general dotfiles: common case
-$(HOME)/.%: filter.sh $(CONF) base.%
+BASEFILE = $(dir $*)base.$(notdir $*)
+.SECONDEXPANSION:
+$(HOME)/.dt/%: TMODE=544
+$(HOME)/.%: filter.sh $(CONF) $$(BASEFILE)
 	-$(SHELL) -c $(PREPARE)
-	$(SHELL) $< $(CONF) base$(@F) > $@
-	chmod 644 $@
+	$(SHELL) $< $(CONF) $(BASEFILE) > $@
+	chmod $(or $(TMODE),644) $@
 
 # generate a simple script to run this makefile
 $(HOME)/bin/exec/stub: Makefile $(CONF)

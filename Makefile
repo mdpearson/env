@@ -42,7 +42,7 @@ DOTFILES = \
   venv/predeactivate
 
 # install .ssh/config only if this machine's ssh can parse it
-ifeq ($(shell ssh -T -F ssh/base.config -G github.com >/dev/null && echo yes),yes)
+ifeq ($(shell $(SHELL) filter.sh $(CONF) ssh/base.config | ssh -T -F /dev/stdin -G github.com >/dev/null && echo yes),yes)
 DOTFILES += .ssh/config
 endif
 

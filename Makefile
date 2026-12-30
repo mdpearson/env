@@ -14,7 +14,7 @@ CONF = env.conf
 # where to place dotfiles that have been replaced
 GRAVEYARD = $(HOME)/replaced_dotfiles
 
-SHELL = /bin/bash
+SHELL = /bin/sh
 
 include $(CONF)
 
@@ -76,9 +76,10 @@ TARGETS = $(addprefix bin/exec/,$(SCRIPTS)) $(ALLDOTFILES) $(addprefix .vscode/$
 endif
 
 default: $(addprefix $(HOME)/,$(TARGETS)) vscode-register
-	@ for cmd in $(G_POST_MAKE); do \
+	@ for cmd in $(G_POST_MAKE) null_guard; do \
 		cmd=`echo "$$cmd" | sed 's/___/ /g'`; \
-		if [ -x "$${cmd%% *}" ]; \
+		prog=`echo "$$cmd" | sed 's/ .*//'`; \
+		if [ -x "$$prog" ]; \
 		then \
 			$$cmd || exit 1; \
 		fi; \
@@ -196,9 +197,9 @@ clobber: clean envclean
 .PHONY: vscode-register
 vscode-register: $(addprefix $(HOME)/.vscode/$(VSCODE_THEME_DIR)/,$(VSCODE_THEMES)) \
                  vscode/$(VSCODE_THEME_DIR)/package.json
-	id="$$(jq -r '.publisher + "." + .name' vscode/$(VSCODE_THEME_DIR)/package.json)"; \
-	ver="$$(jq -r '.version' vscode/$(VSCODE_THEME_DIR)/package.json)"; \
-	tmp=$$(mktemp); \
+	id=`jq -r '.publisher + "." + .name' vscode/$(VSCODE_THEME_DIR)/package.json`; \
+	ver=`jq -r '.version' vscode/$(VSCODE_THEME_DIR)/package.json`; \
+	tmp=`mktemp`; \
 	jq --arg id "$$id" --arg ver "$$ver" \
 	   --arg path "$(HOME)/.vscode/$(VSCODE_THEME_DIR)" \
 	   --arg rel "$(notdir $(VSCODE_THEME_DIR))" \

@@ -53,8 +53,8 @@ is_remote_tty()
 	wholine=`who -m --lookup 2>/dev/null`
 	[ $? -eq 0 ] || wholine=`who -m`
 	[ ! "$wholine" ] || \
-	[ "$(echo \"$wholine\" | cut -sd\( -f 2 | \
-	  sed -e 's/[:0.)]//g' -e 's/unix//')" ] && echo 1 || echo ""
+	[ "`echo \"$wholine\" | cut -sd\( -f 2 | \
+	  sed -e 's/[:0.)]//g' -e 's/unix//'`" ] && echo 1 || echo ""
 }
 
 #

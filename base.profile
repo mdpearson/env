@@ -516,7 +516,8 @@ then
 	fi
 
 	# adjsut the PATH to support nvm (node)
-	export NVM_DIR="$HOME/.nvm"
+	NVM_DIR="$HOME/.nvm"
+	export NVM_DIR
 	[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 
 	# adjust the PATH to support sdkman
@@ -620,8 +621,11 @@ then
 	showbanner && echo " <done>" >&2
 
 	# support 1Password
-	SSH_AUTH_SOCK="${HOME}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
-	export SSH_AUTH_SOCK
+	if ls "__G_SSH_AUTH_SOCK__" >/dev/null 2>&1
+	then
+		SSH_AUTH_SOCK="__G_SSH_AUTH_SOCK__"
+		export SSH_AUTH_SOCK
+	fi
 
 	#
 	# Configure virtual environments for Python.

@@ -14,7 +14,7 @@ CONF = env.conf
 # where to place dotfiles that have been replaced
 GRAVEYARD = $(HOME)/replaced_dotfiles
 
-SHELL = /bin/bash
+SHELL = /bin/sh
 
 include $(CONF)
 
@@ -40,6 +40,11 @@ DOTFILES = \
   .MacOSX/environment.plist \
   venv/postactivate \
   venv/predeactivate
+
+# install .ssh/config only if this machine's ssh can parse it
+ifeq ($(shell $(SHELL) filter.sh $(CONF) ssh/base.config | ssh -T -F /dev/stdin -G github.com >/dev/null && echo yes),yes)
+DOTFILES += .ssh/config
+endif
 
 OVERRIDDEN_DOTFILES = .bash_login .bash_logout .bashrc .login
 
@@ -71,9 +76,10 @@ TARGETS = $(addprefix bin/exec/,$(SCRIPTS)) $(ALLDOTFILES) $(addprefix .vscode/$
 endif
 
 default: $(addprefix $(HOME)/,$(TARGETS)) vscode-register
-	@ for cmd in $(G_POST_MAKE); do \
+	@ for cmd in $(subst ",,$(G_POST_MAKE)) null_guard; do \
 		cmd=`echo "$$cmd" | sed 's/___/ /g'`; \
-		if [ -x "$${cmd%% *}" ]; \
+		prog=`echo "$$cmd" | sed 's/ .*//'`; \
+		if [ -x "$$prog" ]; \
 		then \
 			$$cmd || exit 1; \
 		fi; \
@@ -125,14 +131,6 @@ $(HOME)/.MacOSX/environment.plist: \
 	$(SHELL) $< $(CONF) schemes/$(G_SCHEME).cs $(TSRC) > $@
 	chmod $(TMODE) $@
 
-# rule for files in .dt subdirectory
-$(HOME)/.dt/sessionetc: base.sessionetc
-$(HOME)/.dt/sessions/dtperf: base.dtperf
-$(HOME)/.dt/%: filter.sh $(CONF)
-	-$(SHELL) -c $(PREPARE)
-	$(SHELL) $< $(CONF) base.$(@F) > $@
-	chmod 544 $@
-
 # rule for files in virtualenv subdirectory
 $(G_WORKON_HOME)/postactivate: base.postactivate
 $(G_WORKON_HOME)/predeactivate: base.predeactivate
@@ -148,10 +146,13 @@ $(HOME)/.my.%: filter.sh $(CONF) base.%
 	chmod 444 $@
 
 # general dotfiles: common case
-$(HOME)/.%: filter.sh $(CONF) base.%
+BASEFILE = $(dir $*)base.$(notdir $*)
+.SECONDEXPANSION:
+$(HOME)/.dt/%: TMODE=544
+$(HOME)/.%: filter.sh $(CONF) $$(BASEFILE)
 	-$(SHELL) -c $(PREPARE)
-	$(SHELL) $< $(CONF) base$(@F) > $@
-	chmod 644 $@
+	$(SHELL) $< $(CONF) $(BASEFILE) > $@
+	chmod $(or $(TMODE),644) $@
 
 # generate a simple script to run this makefile
 $(HOME)/bin/exec/stub: Makefile $(CONF)
@@ -196,9 +197,9 @@ clobber: clean envclean
 .PHONY: vscode-register
 vscode-register: $(addprefix $(HOME)/.vscode/$(VSCODE_THEME_DIR)/,$(VSCODE_THEMES)) \
                  vscode/$(VSCODE_THEME_DIR)/package.json
-	id="$$(jq -r '.publisher + "." + .name' vscode/$(VSCODE_THEME_DIR)/package.json)"; \
-	ver="$$(jq -r '.version' vscode/$(VSCODE_THEME_DIR)/package.json)"; \
-	tmp=$$(mktemp); \
+	id=`jq -r '.publisher + "." + .name' vscode/$(VSCODE_THEME_DIR)/package.json`; \
+	ver=`jq -r '.version' vscode/$(VSCODE_THEME_DIR)/package.json`; \
+	tmp=`mktemp`; \
 	jq --arg id "$$id" --arg ver "$$ver" \
 	   --arg path "$(HOME)/.vscode/$(VSCODE_THEME_DIR)" \
 	   --arg rel "$(notdir $(VSCODE_THEME_DIR))" \

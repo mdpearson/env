@@ -42,7 +42,7 @@
 	# 1. clear out any helper that's set elsewhere (e.g. osxkeychain)
 	helper =
 	# 2. use gh auth and provide an absolute path so UI tools can do this too
-	helper = !\"$HOME/.local/bin/mise\" exec -- gh auth git-credential
+	helper = !\"$HOME/.local/bin/mise\" exec -C \"$HOME\" -- gh auth git-credential
 [diff]
 	mnemonicprefix = true
 	tool = "ksdiff"

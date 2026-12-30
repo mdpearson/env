@@ -49,3 +49,5 @@ clear_aws_credentials
 export_aws_credentials "$1"
 
 unset mfa_serial_number
+
+#EOF __TAGGED__

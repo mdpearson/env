@@ -8,3 +8,5 @@
 # trusted keys for git signing
 #
 __G_USER_EMAIL__ __G_SIGNINGKEY__
+
+#EOF __TAGGED__

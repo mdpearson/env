@@ -76,7 +76,7 @@ TARGETS = $(addprefix bin/exec/,$(SCRIPTS)) $(ALLDOTFILES) $(addprefix .vscode/$
 endif
 
 default: $(addprefix $(HOME)/,$(TARGETS)) vscode-register
-	@ for cmd in $(G_POST_MAKE) null_guard; do \
+	@ for cmd in $(subst ",,$(G_POST_MAKE)) null_guard; do \
 		cmd=`echo "$$cmd" | sed 's/___/ /g'`; \
 		prog=`echo "$$cmd" | sed 's/ .*//'`; \
 		if [ -x "$$prog" ]; \
